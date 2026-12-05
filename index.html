@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MediBot – AI Medical Chatbot & Healthcare Assistant</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f7f6;--sf:#fff;--tx:#14302c;--mu:#58716d;--ac:#0e7c6b;--ac2:#e3f3ef;--bd:#d3e2de;--warn:#b4341f;--wbg:#fdeceb}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b19;--sf:#172725;--tx:#e4f1ee;--mu:#9bb3ae;--ac:#3fc3ab;--ac2:#1c3631;--bd:#2a3f3b;--warn:#ff9a88;--wbg:#3a1f1b}}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+h1{font:700 1.5rem/1.2 Georgia,serif;margin:4px 0}
+.sub{color:var(--mu);margin:0 0 12px;font-size:.92rem}
+.warn{background:var(--wbg);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:.85rem;margin-bottom:12px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+nav button{border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:8px 14px;border-radius:20px;cursor:pointer;font:inherit;font-size:.92rem}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
+.row input,.row select{flex:1;min-width:110px}
+textarea{width:100%;min-height:110px}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font:inherit}
+.btn.alt{background:var(--ac2);color:var(--ac)}
+#log{height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px}
+.m{max-width:85%;padding:8px 12px;border-radius:12px;white-space:pre-wrap}
+.m.u{align-self:flex-end;background:var(--ac);color:#fff}
+.m.b{align-self:flex-start;background:var(--ac2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{border:1px solid var(--bd);border-radius:16px;padding:4px 12px;cursor:pointer;font-size:.9rem;user-select:none}
+.chips input{display:none}
+.chips label:has(input:checked){background:var(--ac);color:#fff;border-color:var(--ac)}
+.bar{height:10px;background:var(--ac2);border-radius:5px;overflow:hidden;margin:4px 0 2px}
+.bar i{display:block;height:100%;background:var(--ac)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+td,th{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left}
+.hi{color:var(--warn);font-weight:600}.ok{color:var(--ac);font-weight:600}
+.sec{display:none}.sec.on{display:block}
+small{color:var(--mu)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>MediBot: AI Medical Chatbot & Healthcare Assistant</h1>
+<p class="sub">Symptom analysis, disease prediction, medicine guide, drug interactions and report explainer, with voice input and spoken replies.</p>
+<div class="warn">This tool gives general information only. It is not a medical diagnosis. Please consult a qualified doctor for any health concern.</div>
+
+<div class="card"><b>Patient profile</b>
+<div class="row" style="margin-top:8px">
+<input id="pn" placeholder="Name" aria-label="Name">
+<input id="pa" type="number" min="0" max="120" placeholder="Age" aria-label="Age">
+<select id="pg" aria-label="Gender"><option>Female</option><option>Male</option><option>Other</option></select>
+<button class="btn alt" id="ps">Save profile</button></div>
+<small id="pm"></small></div>
+
+<nav id="tabs">
+<button data-t="chat" class="on">Chatbot</button>
+<button data-t="sym">Symptom checker</button>
+<button data-t="med">Medicine & interactions</button>
+<button data-t="rep">Report explainer</button>
+<button data-t="ml">How it works</button>
+</nav>
+
+<section id="chat" class="sec on card">
+<div id="log" aria-live="polite"></div>
+<div class="row" style="margin-top:10px">
+<input id="q" placeholder="Describe symptoms or ask about a medicine…" aria-label="Message" style="flex:3">
+<button class="btn" id="send">Send</button>
+<button class="btn alt" id="mic" title="Speak your question">🎤 Voice</button>
+<button class="btn alt" id="spk" title="Toggle spoken replies">🔊 Speech on</button></div>
+<div class="chips" style="margin-top:10px" id="ex"></div>
+</section>
+
+<section id="sym" class="sec card">
+<b>Select the symptoms you have</b>
+<div class="chips" id="chips" style="margin:10px 0"></div>
+<button class="btn" id="go">Predict possible conditions</button>
+<div id="res" style="margin-top:12px"></div>
+</section>
+
+<section id="med" class="sec card">
+<b>Medicine information</b>
+<div class="row" style="margin:8px 0"><select id="d1"></select><button class="btn" id="di">Show details</button></div>
+<div id="dout"></div>
+<hr style="border:0;border-top:1px solid var(--bd);margin:14px 0">
+<b>Drug interaction check</b>
+<div class="row" style="margin:8px 0"><select id="i1"></select><select id="i2"></select><button class="btn" id="ic">Check</button></div>
+<div id="iout"></div>
+</section>
+
+<section id="rep" class="sec card">
+<b>Paste your lab report values</b>
+<p class="sub">One value per line, like <code>Hemoglobin: 10.5</code></p>
+<textarea id="rt" aria-label="Report text"></textarea>
+<div class="row" style="margin-top:8px"><button class="btn" id="ra">Explain report</button><button class="btn alt" id="rs">Load sample</button></div>
+<div id="rout" class="tbl" style="margin-top:12px"></div>
+</section>
+
+<section id="ml" class="sec card">
+<b>Project workflow</b>
+<ol>
+<li><b>Data:</b> a symptom–disease dataset (11 conditions, 22 symptoms) is stored as binary vectors, 1 if the symptom is present.</li>
+<li><b>Input:</b> typed text goes through simple NLP keyword matching to find symptoms. The checker uses ticked symptoms.</li>
+<li><b>Model:</b> K-Nearest Neighbour with cosine similarity compares the patient vector with every disease vector and returns the top 3 closest.</li>
+<li><b>Output:</b> match score, advice and when to see a doctor.</li>
+<li><b>Voice:</b> speech-to-text and text-to-speech use the browser Web Speech API.</li>
+<li><b>Safety:</b> emergency keywords trigger an urgent warning. Results are never presented as a diagnosis.</li>
+</ol>
+<b>Formula</b>
+<p>similarity(A, B) = |A ∩ B| / √(|A| × |B|)</p>
+<small>Model evaluation (Logistic Regression, Decision Tree, Random Forest, KNN) is done offline in Python with scikit-learn on a CSV dataset.</small>
+</section>
+</div>
+
+<script>
+const S={fever:["fever","temperature"],cough:["cough"],headache:["headache","head ache"],"sore throat":["sore throat","throat"],"runny nose":["runny nose","sneez","cold"],fatigue:["fatigue","tired","weak"],nausea:["nausea","nauseous"],vomiting:["vomit"],diarrhea:["diarrh","loose motion"],"abdominal pain":["stomach","abdominal","belly"],"body ache":["body ache","body pain","muscle"],rash:["rash"],"shortness of breath":["breath","wheez"],"chest pain":["chest pain","chest"],"irregular periods":["irregular period","missed period"],"weight gain":["weight gain"],acne:["acne","pimple"],"excess thirst":["thirst"],"frequent urination":["urinat"],"joint pain":["joint"],chills:["chill","shiver"],"blurred vision":["blur"]};
+const D=[
+["Common cold",["cough","sore throat","runny nose","headache","fever"],"Rest, warm fluids, steam inhalation.","Symptoms last over 10 days or breathing becomes difficult."],
+["Influenza (flu)",["fever","cough","body ache","fatigue","chills","headache","sore throat"],"Rest, plenty of fluids, paracetamol for fever.","High fever lasts more than 3 days."],
+["Dengue",["fever","headache","body ache","rash","joint pain","nausea","fatigue"],"Drink plenty of fluids and rest. Avoid aspirin and ibuprofen.","Get a blood test early. Bleeding, severe stomach pain or vomiting needs urgent care."],
+["Malaria",["fever","chills","headache","nausea","vomiting","fatigue"],"Needs a blood test and prescribed treatment.","Fever with chills, especially after mosquito exposure."],
+["Typhoid",["fever","abdominal pain","headache","fatigue","diarrhea","nausea"],"Drink clean water and eat light food.","Fever persists for several days. A Widal or culture test is needed."],
+["Gastroenteritis",["nausea","vomiting","diarrhea","abdominal pain","fever"],"Use ORS, small sips of fluids, light diet.","Signs of dehydration or blood in stool."],
+["Migraine",["headache","nausea","fatigue","blurred vision"],"Rest in a dark, quiet room and stay hydrated.","Sudden severe headache or weakness."],
+["Diabetes (possible)",["excess thirst","frequent urination","fatigue","blurred vision"],"Get a fasting blood sugar and HbA1c test.","Please see a doctor for testing."],
+["PCOD / PCOS (possible)",["irregular periods","weight gain","acne","fatigue"],"Healthy diet, regular exercise and sleep help.","Consult a gynaecologist for ultrasound and hormone tests."],
+["Asthma",["shortness of breath","cough","chest pain"],"Avoid triggers like dust and smoke.","Breathing trouble needs prompt medical care."],
+["Pneumonia",["fever","cough","shortness of breath","chest pain","fatigue","chills"],"This needs medical treatment.","See a doctor soon. Do not wait it out."]];
+const R={paracetamol:["Fever and mild pain","500 mg every 6 hours for adults; check the label for the daily maximum","Rare at normal dose; liver damage in overdose","Avoid alcohol and other paracetamol products"],
+ibuprofen:["Pain, fever, inflammation","200–400 mg after food for adults, as per label","Acidity, stomach upset, kidney strain","Avoid in ulcers, kidney disease, late pregnancy and dengue"],
+aspirin:["Pain, fever, blood thinning (as prescribed)","Dose depends on use; follow the doctor","Stomach bleeding, bruising","Not for children under 16 or dengue"],
+cetirizine:["Allergy, sneezing, runny nose","10 mg once daily for adults","Drowsiness, dry mouth","Avoid driving if drowsy"],
+amoxicillin:["Bacterial infections (prescription only)","As prescribed","Diarrhea, rash","Tell the doctor about penicillin allergy; complete the course"],
+metformin:["Type 2 diabetes (prescription only)","As prescribed, with meals","Nausea, diarrhea","Avoid heavy alcohol; kidney function is monitored"],
+omeprazole:["Acidity, GERD, ulcers","20 mg before breakfast as directed","Headache, stomach upset","Long-term use needs medical advice"],
+warfarin:["Blood thinner (prescription only)","As prescribed, with INR tests","Bleeding","Many drugs and foods interact; never change dose yourself"]};
+const X=[["aspirin","ibuprofen","Higher risk of stomach bleeding, and ibuprofen can reduce aspirin’s heart-protective effect.","hi"],
+["aspirin","warfarin","Serious bleeding risk. Only together under a doctor.","hi"],["ibuprofen","warfarin","Serious bleeding risk. Avoid.","hi"],
+["aspirin","paracetamol","Generally acceptable for short-term use at normal doses.","ok"],["ibuprofen","paracetamol","Often used together for short periods at normal doses.","ok"],
+["metformin","ibuprofen","Long-term NSAID use may strain the kidneys, which affects metformin safety. Ask a doctor.","hi"],
+["cetirizine","paracetamol","No significant interaction known.","ok"],["amoxicillin","paracetamol","No significant interaction known.","ok"],
+["omeprazole","paracetamol","No significant interaction known.","ok"]];
+const REF={hemoglobin:[12,17,"g/dL","Low may suggest anaemia"],glucose:[70,100,"mg/dL","High may suggest diabetes risk (fasting)"],cholesterol:[0,200,"mg/dL","High raises heart risk"],platelets:[150,450,"×10³/µL","Low is important in dengue"],wbc:[4,11,"×10³/µL","High may suggest infection"],creatinine:[0.6,1.3,"mg/dL","High may suggest kidney strain"]};
+const $=id=>document.getElementById(id);
+let speak=true,prof={};
+// tabs
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("on",s.id===b.dataset.t))});
+// profile
+try{prof=JSON.parse(localStorage.getItem("mb_prof")||"{}")}catch(e){}
+$("pn").value=prof.n||"";$("pa").value=prof.a||"";if(prof.g)$("pg").value=prof.g;
+$("ps").onclick=()=>{prof={n:$("pn").value.trim(),a:$("pa").value,g:$("pg").value};try{localStorage.setItem("mb_prof",JSON.stringify(prof))}catch(e){}$("pm").textContent="Profile saved. Replies will be personalised."};
+// KNN cosine
+function predict(set){const A=new Set(set);return D.map(d=>{const B=new Set(d[1]);let c=0;A.forEach(s=>B.has(s)&&c++);return{n:d[0],s:c?c/Math.sqrt(A.size*B.size):0,a:d[2],w:d[3],c}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,3)}
+function extract(t){t=t.toLowerCase();return Object.keys(S).filter(k=>S[k].some(w=>t.includes(w)))}
+const urgent=s=>s.includes("chest pain")||s.includes("shortness of breath");
+// symptom checker
+const ch=$("chips");Object.keys(S).forEach(k=>{const l=document.createElement("label");l.innerHTML='<input type="checkbox" value="'+k+'">'+k;ch.appendChild(l)});
+$("go").onclick=()=>{const sel=[...ch.querySelectorAll("input:checked")].map(i=>i.value);const o=$("res");
+if(!sel.length){o.innerHTML="<small>Select at least one symptom.</small>";return}
+const p=predict(sel);let h=(prof.n?"<p>Patient: <b>"+esc(prof.n)+"</b>"+(prof.a?", "+esc(prof.a)+" yrs":"")+"</p>":"");
+if(urgent(sel))h+='<div class="warn">Chest pain or breathing difficulty can be serious. Seek emergency medical help now.</div>';
+p.forEach(x=>{h+="<div><b>"+x.n+"</b> <small>match "+Math.round(x.s*100)+"%</small><div class=bar><i style='width:"+Math.round(x.s*100)+"%'></i></div><small>"+x.a+" <b>See a doctor if:</b> "+x.w+"</small></div><br>"});
+o.innerHTML=h+"<small>Similarity score from KNN with cosine distance. It is not a diagnosis.</small>"};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+// medicine
+const names=Object.keys(R);["d1","i1","i2"].forEach(id=>names.forEach(n=>$(id).add(new Option(n[0].toUpperCase()+n.slice(1),n))));$("i2").selectedIndex=1;
+function drugText(n){const r=R[n];return n.toUpperCase()+"\nUses: "+r[0]+"\nTypical adult dose: "+r[1]+"\nSide effects: "+r[2]+"\nPrecautions: "+r[3]}
+function inter(a,b){if(a===b)return["Select two different medicines.","hi"];const x=X.find(i=>(i[0]===a&&i[1]===b)||(i[0]===b&&i[1]===a));return x?[x[2],x[3]]:["No interaction in this small database. Ask a pharmacist to confirm.","ok"]}
+$("di").onclick=()=>{$("dout").innerHTML="<pre style='white-space:pre-wrap;font:inherit;margin:0'>"+esc(drugText($("d1").value))+"</pre>"};
+$("ic").onclick=()=>{const r=inter($("i1").value,$("i2").value);$("iout").innerHTML="<p class="+r[1]+">"+r[0]+"</p>"};
+// report
+$("rs").onclick=()=>{$("rt").value="Hemoglobin: 10.5\nGlucose: 118\nCholesterol: 185\nPlatelets: 95\nWBC: 12.4\nCreatinine: 0.9"};
+$("ra").onclick=()=>{const t=$("rt").value.toLowerCase();let rows="";Object.keys(REF).forEach(k=>{const m=t.match(new RegExp(k+"[^0-9\\n]*([0-9]+\\.?[0-9]*)"));if(!m)return;const v=+m[1],r=REF[k];const st=v<r[0]?"Low":v>r[1]?"High":"Normal";rows+="<tr><td>"+k+"</td><td>"+v+" "+r[2]+"</td><td>"+r[0]+"–"+r[1]+"</td><td class="+(st==="Normal"?"ok":"hi")+">"+st+"</td><td>"+(st==="Normal"?"Within range":r[3])+"</td></tr>"});
+$("rout").innerHTML=rows?"<table><tr><th>Test</th><th>Value</th><th>Range</th><th>Status</th><th>Meaning</th></tr>"+rows+"</table><small>Reference ranges vary by lab. Discuss results with your doctor.</small>":"<small>No known tests found. Use names like Hemoglobin, Glucose, Cholesterol, Platelets, WBC, Creatinine.</small>"};
+// chatbot
+const log=$("log");
+function add(t,who){const d=document.createElement("div");d.className="m "+who;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;if(who==="b"&&speak&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.slice(0,300));u.lang="en-IN";speechSynthesis.speak(u)}}
+function reply(t){const l=t.toLowerCase();const nm=prof.n?prof.n:"there";
+if(/suicid|kill myself|self.?harm|end my life/.test(l))return"I’m really sorry you are feeling this way. You deserve support right now. Please talk to someone you trust, or call Tele-MANAS at 14416 (India). If you are in immediate danger, call 112.";
+if(/^(hi|hello|hey|namaste)/.test(l))return"Hello "+nm+"! I am MediBot. Tell me your symptoms, ask about a medicine, or check two medicines together.";
+const dr=names.filter(n=>l.includes(n));
+if(dr.length>=2){const r=inter(dr[0],dr[1]);return"Interaction ("+dr[0]+" + "+dr[1]+"): "+r[0]}
+if(dr.length===1)return drugText(dr[0]);
+const sy=extract(l);
+if(sy.length){const p=predict(sy);let o="Symptoms noticed: "+sy.join(", ")+".\n";if(prof.a)o+="Patient age: "+prof.a+".\n";
+if(urgent(sy))o+="⚠ Chest pain or breathing trouble can be serious. Please seek emergency care.\n";
+o+="\nPossible conditions:\n";p.forEach((x,i)=>o+=(i+1)+". "+x.n+" (match "+Math.round(x.s*100)+"%)\n   "+x.a+"\n");
+return o+"\nThis is not a diagnosis. Please see a doctor if symptoms continue."}
+if(/diet|food|eat/.test(l))return"Eat balanced meals with vegetables, fruit, protein and whole grains. Limit sugar, salt and fried food, and drink enough water.";
+if(/sleep/.test(l))return"Adults usually need 7–9 hours of sleep. Keep a fixed schedule and avoid screens before bed.";
+if(/water|hydrat/.test(l))return"Most adults need about 2–3 litres of fluids a day, more in hot weather or during illness.";
+return"I did not catch that. Try “I have fever and headache”, “tell me about cetirizine”, or “aspirin and ibuprofen together”.";}
+function send(t){t=(t||$("q").value).trim();if(!t)return;add(t,"u");$("q").value="";setTimeout(()=>add(reply(t),"b"),250)}
+$("send").onclick=()=>send();$("q").onkeydown=e=>{if(e.key==="Enter")send()};
+["I have fever, headache and body ache","Tell me about paracetamol","Aspirin and ibuprofen together?","I have irregular periods and acne"].forEach(t=>{const b=document.createElement("button");b.className="btn alt";b.textContent=t;b.onclick=()=>send(t);$("ex").appendChild(b)});
+$("spk").onclick=()=>{speak=!speak;$("spk").textContent=speak?"🔊 Speech on":"🔇 Speech off";if(!speak&&window.speechSynthesis)speechSynthesis.cancel()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$("mic").onclick=()=>{if(!SR){add("Voice input is not supported in this browser. Please use Google Chrome.","b");return}
+const r=new SR();r.lang="en-IN";$("mic").textContent="🎤 Listening…";r.onresult=e=>send(e.results[0][0].transcript);r.onend=()=>$("mic").textContent="🎤 Voice";r.onerror=()=>{$("mic").textContent="🎤 Voice";add("Could not hear you. Check microphone permission and try again.","b")};try{r.start()}catch(e){}};
+add("Hello"+(prof.n?" "+prof.n:"")+"! I am MediBot, your healthcare assistant. Describe your symptoms or ask about a medicine. I give general guidance only, so please see a doctor for a diagnosis.","b");
+</script>
+</body>
+</html>
