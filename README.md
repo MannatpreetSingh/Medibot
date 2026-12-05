@@ -6,3 +6,4 @@ voice input and text-to-speech.
 
 Run: open index.html in Google Chrome.
 Disclaimer: for education only, not medical advice.
+# Live demo: https://mannatpreetsingh.github.io/Medibot/
