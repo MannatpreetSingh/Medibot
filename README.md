@@ -1,5 +1,4 @@
 # MediBot – AI Medical Chatbot & Healthcare Assistant
-BCA 5th Sem Project
 
 Features: chatbot, symptom checker (KNN, cosine similarity),
 medicine info, drug interaction checker, lab report explainer,
